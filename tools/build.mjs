@@ -41,6 +41,7 @@ const SITE = {
   //   { date: '2026-12-25', closed: true, note: 'Christmas Day' }
   //   { date: '2026-12-19', open: '10:00', close: '20:00', note: 'Late opening' }
   exceptions: [
+    { date: '2026-12-10', open: '10:00', close: '20:00', note: 'Market Lates launch party, 5pm to 8pm' },
     { date: '2026-12-24', closed: true, note: 'Christmas Eve' },
     { date: '2026-12-25', closed: true, note: 'Christmas Day' },
     { date: '2026-12-26', closed: true, note: 'Boxing Day' },
@@ -729,6 +730,72 @@ function pressRelease(rel, h = 'h3') {
       </article>`;
 }
 
+// The diary. One entry per event, newest first. Every detail here is taken
+// from the organiser's own listing (linked as source) and nothing is added to
+// it. Take an entry out, or move it under "Past", once it has happened. Its
+// late opening lives in SITE.exceptions, so remove that too.
+const EVENTS = [
+  {
+    id: 'lates',
+    title: 'Wood Street Indoor Market Lates: launch party',
+    day: 'Thursday 10 December 2026', when: '5pm to 8pm',
+    start: '2026-12-10T17:00:00+00:00', end: '2026-12-10T20:00:00+00:00',
+    price: 'Free event',
+    deck: 'The market stays open into the evening for the first Market Lates, with DJs, food, drinks and offers in the shops.',
+    // Shop offers as the organiser lists them. Offers quoted with a pound
+    // amount are left to the organiser's page, since the build refuses
+    // prices on this site.
+    offers: [
+      ['M29/30', 'a live DJ set'],
+      ['M2', 'jerk chicken, roast corn, fritters and sugar cane juices'],
+      ['A16', 'mince pies and chocolate'],
+      ['M34/35', '25% off'],
+      ['M28', 'half-price caricatures'],
+      ['A10', 'a free 15-minute osteopathy consultation'],
+      ['A1', '10% off'],
+      ['M23/24', '10% off'],
+      ['M5', 'guess how many candy canes are in the jar to win it'],
+    ],
+    by: 'Wood Street Indoor Market and the We Are Wood Street business forum, supported by Waltham Forest Council',
+    source: 'https://whatsonwalthamstow.co.uk/events/wood-street-indoor-market-lates-launch-party/',
+    sourceName: 'What&rsquo;s On Walthamstow',
+  },
+];
+
+function eventCard(ev, rel, h = 'h3', full = true) {
+  const shop = (key) => units.find((u) => u.unit === key && !u.vacant);
+  const offers = ev.offers.map(([k, what]) => { const s = shop(k); return s ? `<li><a href="${rel}${s.href}">${esc(s.name)}</a>: ${esc(what)}</li>` : ''; }).join('');
+  return `<article id="${ev.id}" class="card" style="padding:28px;scroll-margin-top:90px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+          <span class="stamp">${esc(ev.day)}</span>
+          <span style="font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase">${esc(ev.when)} &middot; ${esc(ev.price)}</span>
+        </div>
+        <${h} class="${h === 'h2' ? 'h2' : 'h3'}" style="margin:0 0 10px">${esc(ev.title)}</${h}>
+        <p style="font-size:17px;line-height:1.6;color:#3E362B;max-width:62ch;margin:0 0 14px">${esc(ev.deck)}</p>
+${full ? `        <p style="font-size:15.5px;line-height:1.65;color:#3E362B;margin:0 0 8px"><strong>Drinks</strong> from Pixies Bar, including mulled wine. <strong>Afterparty</strong> until 11pm at Pixies Bar next door in The Georgian Village.</p>
+        <p style="font-size:15.5px;line-height:1.65;color:#3E362B;margin:14px 0 6px"><strong>In the shops on the night</strong></p>
+        <ul style="font-size:15.5px;line-height:1.7;color:#3E362B;margin:0 0 14px;padding-left:20px">${offers}</ul>
+        <p style="font-size:14.5px;line-height:1.6;color:#5C5142;margin:0 0 6px">Organised by ${esc(ev.by)}. More offers, and the full details, on <a href="${ev.source}" target="_blank" rel="noopener">${ev.sourceName}</a>.</p>
+        <p style="font-size:14.5px;line-height:1.6;color:#5C5142;margin:0 0 18px"><strong>Lates are coming back every month</strong>, on the first Thursday of the month from February 2027.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="${ev.source}" target="_blank" rel="noopener" class="btn btn-red btn-sm">See the organiser&rsquo;s listing</a>
+          <a href="${rel}visit.html" class="btn btn-cream btn-sm">How to get here</a>
+        </div>` : `        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="${rel}whats-on.html#${ev.id}" class="btn btn-red btn-sm">What&rsquo;s on the night &rarr;</a>
+          <a href="${ev.source}" target="_blank" rel="noopener" class="btn btn-cream btn-sm">Organiser&rsquo;s listing</a>
+        </div>`}
+      </article>`;
+}
+const eventsLd = () => EVENTS.map((ev) => `<script type="application/ld+json">${jsonld({
+  '@context': 'https://schema.org', '@type': 'Event', name: ev.title,
+  description: ev.deck, startDate: ev.start, endDate: ev.end, isAccessibleForFree: true,
+  eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: SITE.name, address: { '@type': 'PostalAddress', streetAddress: '98-100 Wood Street', addressLocality: 'Walthamstow, London', postalCode: 'E17 3HX', addressCountry: 'GB' } },
+  organizer: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  url: `${SITE.url}whats-on.html#${ev.id}`,
+})}</script>
+`).join('');
+
 const statusLine = (extra = '') => `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span class="status-dot" data-open-dot aria-hidden="true"></span>
           <span data-open-detail style="font-family:'Archivo Narrow',sans-serif;font-weight:700;font-size:13.5px;letter-spacing:.06em;text-transform:uppercase">Open ${SITE.hoursShort}</span>${extra}
@@ -844,7 +911,11 @@ ${featured.map((r) => '        ' + shopCard(r, '')).join('\n')}
         </div>
         <a href="whats-on.html" class="more">All the news and the diary &rarr;</a>
       </div>
-      <p class="lede" style="margin-bottom:34px">First, some news. The market is under new management, and there is more to come.</p>
+${EVENTS.length ? `      <p class="lede" style="margin-bottom:22px">Next in the diary:</p>
+      <div style="margin-bottom:40px">
+      ${EVENTS.map((ev) => eventCard(ev, '', 'h3', false)).join('\n')}
+      </div>
+` : ''}      <p class="lede" style="margin-bottom:34px">And some news. The market is under new management, and there is more to come.</p>
       ${pressRelease('')}
     </div>
   </section>
@@ -1255,22 +1326,19 @@ ${faqs.map(([q, a]) => `        <details>
     file: 'whats-on.html', active: 'whatson',
     title: "What’s On | Wood Street Indoor Market",
     desc: 'Fairs, late openings and market days at Wood Street Indoor Market, Walthamstow E17, as they are announced.',
+    extraHead: eventsLd(),
     body: `
   <section class="page-head">
     <div class="wrap-n">
       ${eyebrow('Fairs, lates &amp; doings')}
       <h1 class="h1">What&rsquo;s On</h1>
-      <p class="lede">News first, then the diary. Record fairs, late openings, kilo sales and the market&rsquo;s birthday will all be listed here as they are fixed. Each listing will say whether it is free, whether it needs booking, and when it runs.</p>
+      <p class="lede">The diary first, then the news. Record fairs, late openings, kilo sales and the market&rsquo;s birthday will all be listed here as they are fixed. Each listing will say whether it is free, whether it needs booking, and when it runs.</p>
     </div>
   </section>
   <section style="padding:12px 24px 48px">
     <div class="wrap-n">
-      ${pressRelease('', 'h2')}
-    </div>
-  </section>
-  <section style="padding:0 24px 72px">
-    <div class="wrap-n">
       <h2 class="h3">The diary</h2>
+${EVENTS.map((ev) => `      <div style="margin:18px 0 28px">\n      ${eventCard(ev, '', 'h3', true)}\n      </div>`).join('\n')}
       <div class="empty" style="padding:48px 28px">
         <p class="big">Nothing else in the diary just now.</p>
         <p>The shops themselves are the event, ${SITE.hoursShort}. When there is something to put in the diary it will appear here first, and on the market&rsquo;s social pages.</p>
@@ -1280,7 +1348,16 @@ ${faqs.map(([q, a]) => `        <details>
           <a href="${SITE.x}" target="_blank" rel="noopener" class="btn btn-cream btn-sm">X</a>
         </div>
       </div>
-      <div style="margin-top:44px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px" class="card">
+    </div>
+  </section>
+  <section style="padding:0 24px 48px">
+    <div class="wrap-n">
+      ${pressRelease('', 'h2')}
+    </div>
+  </section>
+  <section style="padding:0 24px 72px">
+    <div class="wrap-n">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px" class="card">
         <p style="font-size:16px;font-weight:600;max-width:52ch;color:#29231C">Running a fair, a launch or a late at the market? Walthams can help you set it up.</p>
         <a href="${enquire('events')}" class="btn btn-ink btn-sm">Tell us about an event &rarr;</a>
       </div>

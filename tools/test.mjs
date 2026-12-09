@@ -382,3 +382,15 @@ test('the favicon is a real, fetchable file, so Google can show it in results', 
   }
   assert.doesNotMatch(readFileSync(join(ROOT, 'robots.txt'), 'utf8'), /Disallow: \/(favicon|assets)/);
 });
+
+test('the Market Lates launch is in the diary, on the home page and in the hours', () => {
+  const whatson = readFileSync(join(ROOT, 'whats-on.html'), 'utf8');
+  const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const visit = readFileSync(join(ROOT, 'visit.html'), 'utf8');
+  assert.match(whatson, /<article id="lates"/);
+  assert.match(whatson, /"@type":"Event","name":"Wood Street Indoor Market Lates: launch party"[^<]*"startDate":"2026-12-10T17:00:00\+00:00","endDate":"2026-12-10T20:00:00\+00:00"/);
+  assert.match(whatson, /href="https:\/\/whatsonwalthamstow\.co\.uk\/events\/wood-street-indoor-market-lates-launch-party\/" target="_blank" rel="noopener"/);
+  assert.match(home, /href="whats-on\.html#lates"/);
+  assert.match(home, /data-exceptions="[^"]*&quot;d&quot;:&quot;2026-12-10&quot;,&quot;o&quot;:&quot;10:00&quot;,&quot;c&quot;:&quot;20:00&quot;/);
+  assert.match(visit, /Market Lates launch party/);
+});
