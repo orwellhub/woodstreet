@@ -38,7 +38,13 @@
    "label": "A4",
    "side": "Antique City",
    "address": "98 Wood Street",
-   "vacant": true
+   "name": "Kara Elliott",
+   "category": "New trader",
+   "about": "",
+   "hours": "",
+   "phones": [],
+   "links": {},
+   "image": null
   },
   {
    "unit": "A5/6",
@@ -157,7 +163,7 @@
    "name": "Mike's Record Shop",
    "category": "Records & music",
    "about": "Take some time to explore the second-hand vinyl at Mike’s Record Shop. Browse a range of music spanning rock, punk, new wave, blues, jazz, folk, reggae and soul. Look through the records for an old favourite or something new to discover.",
-   "hours": "",
+   "hours": "Thursday to Saturday, 10am to 5pm",
    "phones": [],
    "links": {},
    "image": null
@@ -232,14 +238,26 @@
    "label": "4",
    "side": "Market Side",
    "address": "102 Wood Street",
-   "vacant": true
+   "name": "Phlegm",
+   "category": "New trader",
+   "about": "",
+   "hours": "",
+   "phones": [],
+   "links": {},
+   "image": null
   },
   {
    "unit": "M5",
    "label": "5",
    "side": "Market Side",
    "address": "102 Wood Street",
-   "vacant": true
+   "name": "Tizi, Plants & Tea",
+   "category": "Plants & tea",
+   "about": "",
+   "hours": "",
+   "phones": [],
+   "links": {},
+   "image": null
   },
   {
    "unit": "M6/M7",
@@ -433,7 +451,13 @@
    "label": "33",
    "side": "Market Side",
    "address": "102 Wood Street",
-   "vacant": true
+   "name": "East London Locksmith Services",
+   "category": "Locksmith",
+   "about": "",
+   "hours": "",
+   "phones": [],
+   "links": {},
+   "image": null
   },
   {
    "unit": "M34/35",

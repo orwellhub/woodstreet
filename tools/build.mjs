@@ -125,6 +125,10 @@ const FAMILIES = [
   { key: 'beauty',  label: 'Health & beauty',     color: '#A5647E', tint: '#EBD2DB' },
   { key: 'crafts',  label: 'Crafts & homeware',   color: '#17605B', tint: '#C8DCD4' },
   { key: 'services', label: 'Repairs & services', color: '#55598A', tint: '#D8D9EA' },
+  // A trader who has just moved in and has not yet said what they sell. Their
+  // category is "New trader" until the client tells us, so they still sit in a
+  // filter rather than vanishing from every view, and nothing is guessed.
+  { key: 'new',     label: 'New to the market',   color: '#6B6457', tint: '#DDD8CB' },
 ];
 const CAT_TO_FAMILY = {
   'Records & music': 'records', 'Vintage & antiques': 'vintage', 'Vintage clothing': 'vintage',
@@ -133,7 +137,8 @@ const CAT_TO_FAMILY = {
   'Massage & osteopathy': 'beauty', 'Eyelash treatments': 'beauty', 'Beauty services': 'beauty',
   'Barbering': 'beauty', 'Wool & haberdashery': 'crafts', 'Moroccan crafts': 'crafts',
   'Books & stationery': 'books', 'Art': 'books', 'Toys & gifts': 'books', 'Juice bar & snacks': 'food',
-  'Vintage & Retro': 'vintage', 'Locksmith': 'services',
+  'Vintage & Retro': 'vintage', 'Locksmith': 'services', 'Plants & tea': 'crafts',
+  'New trader': 'new',
 };
 const NEUTRAL = { key: '', label: 'Other', color: '#7A7264', tint: '#DDD8CB' };
 const famOf = (r) => FAMILIES.find((f) => f.key === CAT_TO_FAMILY[r.category]) || NEUTRAL;

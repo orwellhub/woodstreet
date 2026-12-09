@@ -119,15 +119,15 @@ test('every headline count is the number of shops in the directory', () => {
   const asIs = buildWith(() => {});
   const all = everyPage(asIs);
   const listed = JSON.parse(readFileSync(join(ROOT, 'data/shops.json'), 'utf8')).units.filter((u) => !u.vacant && u.name).length;
-  assert.equal(listed, 25, 'the data file no longer has 25 shops: update this test with it');
+  assert.equal(listed, 29, 'the data file no longer has 29 shops: update this test with it');
   assert.ok(!/Thirty-six|\b36 (little|small|independent|shops|independents|traders)/.test(all), 'a page still says 36');
-  assert.match(asIs['index.html'], /<h1[^>]*>Twenty-five little shops\./);
-  assert.match(asIs['index.html'], /<title>Wood Street Indoor Market \| 25 little shops/);
-  assert.match(asIs['shops.html'], /Twenty-five little shops under one roof/);
+  assert.match(asIs['index.html'], /<h1[^>]*>Twenty-nine little shops\./);
+  assert.match(asIs['index.html'], /<title>Wood Street Indoor Market \| 29 little shops/);
+  assert.match(asIs['shops.html'], /Twenty-nine little shops under one roof/);
   assert.match(asIs['shops.html'], new RegExp(`data-count>Showing ${listed} shops<`));
   // A shop moving out changes the headline and the directory tally together.
   const fewer = buildWith((m3) => { m3.vacant = true; });
-  assert.match(fewer['index.html'], /<h1[^>]*>Twenty-four little shops\./);
+  assert.match(fewer['index.html'], /<h1[^>]*>Twenty-eight little shops\./);
   assert.match(fewer['shops.html'], new RegExp(`data-count>Showing ${listed - 1} shops<`));
 });
 
